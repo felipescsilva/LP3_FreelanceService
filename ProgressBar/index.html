@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dashboard Financeiro</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        background:#f4f6f9;
+        padding:30px;
+    }
+
+    .top-bar{
+        margin-bottom:20px;
+    }
+
+    .status{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:8px;
+        font-size:14px;
+        color:#555;
+    }
+
+    .progress-container{
+        width:100%;
+        height:10px;
+        background:#ddd;
+        border-radius:20px;
+        overflow:hidden;
+    }
+
+    .progress-bar{
+        width:0%;
+        height:100%;
+        background:linear-gradient(90deg,#4e73df,#224abe);
+        transition:width 1s linear;
+    }
+
+    .dashboard{
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+        gap:20px;
+    }
+
+    .card{
+        border-radius:16px;
+        padding:25px;
+        color:white;
+        position:relative;
+        overflow:hidden;
+        box-shadow:0 4px 12px rgba(0,0,0,0.15);
+        transition:0.3s;
+    }
+
+    .card:hover{
+        transform:translateY(-5px);
+    }
+
+    .matriculas{
+        background:linear-gradient(135deg,#4e73df,#224abe);
+    }
+
+    .boleto{
+        background:linear-gradient(135deg,#1cc88a,#13855c);
+    }
+
+    .cartao{
+        background:linear-gradient(135deg,#f6c23e,#dda20a);
+    }
+
+    .pix{
+        background:linear-gradient(135deg,#e74a3b,#be2617);
+    }
+
+    .card1{
+    background:linear-gradient(135deg,#4e73df,#224abe);
+    }
+
+    .card2{
+        background:linear-gradient(135deg,#1cc88a,#13855c);
+    }
+
+    .card3{
+        background:linear-gradient(135deg,#f6c23e,#dda20a);
+    }
+
+    .card4{
+        background:linear-gradient(135deg,#e74a3b,#be2617);
+    }
+
+    .card5{
+        background:linear-gradient(135deg,#8e44ad,#5e3370);
+    }
+
+    .card6{
+        background:linear-gradient(135deg,#36b9cc,#258391);
+    }
+
+    .card7{
+        background:linear-gradient(135deg,#5a5c69,#373840);
+    }
+
+    .titulo{
+        font-size:22px;
+        font-weight:bold;
+        margin-bottom:20px;
+    }
+
+    .info{
+        margin-bottom:12px;
+    }
+
+    .label{
+        font-size:14px;
+        opacity:0.9;
+    }
+
+    .valor{
+        font-size:28px;
+        font-weight:bold;
+        margin-top:4px;
+    }
+
+    /* LOADING */
+
+    .loading-overlay{
+        position:absolute;
+        inset:0;
+        background:rgba(255,255,255,0.25);
+        backdrop-filter:blur(2px);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        visibility:hidden;
+        opacity:0;
+        transition:0.3s;
+    }
+
+    .card.loading .loading-overlay{
+        visibility:visible;
+        opacity:1;
+    }
+
+    .spinner{
+        width:45px;
+        height:45px;
+        border:5px solid rgba(255,255,255,0.3);
+        border-top:5px solid white;
+        border-radius:50%;
+        animation:spin 1s linear infinite;
+    }
+
+    @keyframes spin{
+        from{
+            transform:rotate(0deg);
+        }
+        to{
+            transform:rotate(360deg);
+        }
+    }
+
+</style>
+</head>
+
+<body>
+
+    <!-- TOPO -->
+    <div class="top-bar">
+
+        <div class="status">
+            <span id="statusAtualizacao">
+                Atualizando automaticamente a cada 60 segundos
+            </span>
+
+            <span id="contadorRegressivo">
+                60s
+            </span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+
+        <!-- MATRÍCULAS -->
+        <div class="card matriculas">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Matrículas</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="matriculasQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="matriculasValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- BOLETO -->
+        <div class="card boleto">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Boleto</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="boletoQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="boletoValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- CARTÃO -->
+        <div class="card cartao">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Cartão</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="cartaoQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="cartaoValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- PIX -->
+        <div class="card pix">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Pix</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="pixQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="pixValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <!-- DASHBOARD 2-->
+    <div class="dashboard">
+
+        <!-- MATRÍCULAS -->
+        <div class="card card1">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Matrículas</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="matriculasQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="matriculasValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- BOLETO -->
+        <div class="card card2">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Boleto</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="boletoQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="boletoValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- CARTÃO -->
+        <div class="card card3">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Cartão</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="cartaoQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="cartaoValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        <!-- PIX -->
+        <div class="card card4">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Pix</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="pixQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="pixValor">R$ 0,00</div>
+            </div>
+
+        </div>
+        
+        <!-- CARTAO + BOLETO -->
+        <div class="card card5">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Cartão + Boleto</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="pixQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="pixValor">R$ 0,00</div>
+            </div>
+
+        </div>
+        
+        <!-- PIX + BOLETO -->
+        <div class="card card6">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Pix + Boleto</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="pixQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="pixValor">R$ 0,00</div>
+            </div>
+
+        </div>
+
+        
+        <!-- MMIGRACOES -->
+        <div class="card card7">
+
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="titulo">Migrações</div>
+
+            <div class="info">
+                <div class="label">Quantidade</div>
+                <div class="valor" id="pixQtd">0</div>
+            </div>
+
+            <div class="info">
+                <div class="label">Valor</div>
+                <div class="valor" id="pixValor">R$ 0,00</div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+
+    const INTERVALO_ATUALIZACAO = 12;
+
+    let segundosRestantes = INTERVALO_ATUALIZACAO;
+
+    // FORMATAR MOEDA
+    function formatarMoeda(valor){
+
+        return valor.toLocaleString('pt-BR', {
+            style:'currency',
+            currency:'BRL'
+        });
+
+    }
+
+    // MOSTRAR LOADING
+    function mostrarLoading(){
+
+        $('.card').addClass('loading');
+
+    }
+
+    // REMOVER LOADING
+    function removerLoading(){
+
+        $('.card').removeClass('loading');
+
+    }
+
+    // ATUALIZAR DADOS
+    function carregarDashboard(){
+
+        mostrarLoading();
+
+        $('#statusAtualizacao').text('Atualizando informações...');
+
+        $.ajax({
+
+            //url:'/api/dashboard-financeiro',
+            url:'https://demo5481511.mockable.io/dashboardTeste',
+            method:'GET',
+            dataType:'json',
+
+            success:function(response){
+
+                // MATRÍCULAS
+                $('#matriculasQtd')
+                    .text(response.matriculas.quantidade);
+
+                $('#matriculasValor')
+                    .text(formatarMoeda(response.matriculas.valor));
+
+                // BOLETO
+                $('#boletoQtd')
+                    .text(response.boleto.quantidade);
+
+                $('#boletoValor')
+                    .text(formatarMoeda(response.boleto.valor));
+
+                // CARTÃO
+                $('#cartaoQtd')
+                    .text(response.cartao.quantidade);
+
+                $('#cartaoValor')
+                    .text(formatarMoeda(response.cartao.valor));
+
+                // PIX
+                $('#pixQtd')
+                    .text(response.pix.quantidade);
+
+                $('#pixValor')
+                    .text(formatarMoeda(response.pix.valor));
+
+                $('#statusAtualizacao')
+                    .text('Última atualização: ' + new Date().toLocaleTimeString());
+
+            },
+
+            error:function(){
+
+                $('#statusAtualizacao')
+                    .text('Erro ao atualizar dashboard');
+
+            },
+
+            complete:function(){
+
+                removerLoading();
+
+                segundosRestantes = INTERVALO_ATUALIZACAO;
+
+            }
+
+        });
+
+    }
+
+    // BARRA DE PROGRESSO
+    function iniciarContador(){
+
+        setInterval(function(){
+
+            segundosRestantes--;
+
+            // TEXTO CONTADOR
+            $('#contadorRegressivo')
+                .text(segundosRestantes + 's');
+
+            // PROGRESS BAR
+            let progresso =
+                ((INTERVALO_ATUALIZACAO - segundosRestantes)
+                / INTERVALO_ATUALIZACAO) * 100;
+
+            $('#progressBar')
+                .css('width', progresso + '%');
+
+            // QUANDO CHEGAR EM 0
+            if(segundosRestantes <= 0){
+
+                carregarDashboard();
+
+            }
+
+        }, 1000);
+
+    }
+
+    // INICIAR
+    $(document).ready(function(){
+
+        carregarDashboard();
+
+        iniciarContador();
+
+    });
+
+</script>
+
+</body>
+</html>
